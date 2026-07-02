@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POP-SD-001 — Organização de Pastas no SharePoint · ServDigital</title>
+<meta name="description" content="Guia de consulta rápida: como organizar pastas e nomear arquivos no SharePoint para o Gerador de Relatórios Consolidados funcionar sem ajustes manuais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --marca: #1A3A6E;
+    --marca-clara: #2E5395;
+    --tinta: #1B2430;
+    --tinta-suave: #5B6472;
+    --fundo: #F5F7FA;
+    --superficie: #FFFFFF;
+    --linha: #E1E6ED;
+    --ok: #1B7A4D;
+    --ok-bg: #EAF6EF;
+    --erro: #B3261E;
+    --erro-bg: #FCEBEA;
+    --aviso: #A15C00;
+    --aviso-bg: #FDF3E4;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --display: "Space Grotesk", ui-sans-serif, sans-serif;
+    --corpo: "IBM Plex Sans", ui-sans-serif, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+  body {
+    margin: 0;
+    font-family: var(--corpo);
+    color: var(--tinta);
+    background: var(--fundo);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--marca-clara); }
+
+  /* ---------- BARRA SUPERIOR ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--superficie);
+    border-bottom: 1px solid var(--linha);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 24px;
+    height: 56px;
+    overflow-x: auto;
+  }
+  .topbar__marca {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--marca);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .topbar__nav { display: flex; gap: 4px; margin-left: auto; }
+  .topbar__nav a {
+    font-family: var(--corpo);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--tinta-suave);
+    text-decoration: none;
+    padding: 7px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+  }
+  .topbar__nav a:hover { background: var(--fundo); color: var(--tinta); }
+  .topbar__nav a.ativo { color: var(--marca); background: #EBF1FA; }
+
+  /* ---------- HERO / CABEÇALHO DO DOCUMENTO ---------- */
+  .hero {
+    background: linear-gradient(155deg, var(--marca) 0%, #14294F 100%);
+    color: white;
+    padding: 56px 24px 64px;
+  }
+  .hero__inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .hero__eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #AFC3E8;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .hero__badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 100px;
+    padding: 2px 10px;
+    font-family: var(--mono);
+  }
+  .hero h1 {
+    font-family: var(--display);
+    font-size: 34px;
+    line-height: 1.15;
+    font-weight: 700;
+    margin: 0 0 14px;
+  }
+  .hero p {
+    color: #D6E0F2;
+    font-size: 15.5px;
+    max-width: 46ch;
+    margin: 0 0 24px;
+  }
+  .hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    font-size: 13px;
+    color: #C7D5EE;
+  }
+  .hero__meta strong { display: block; color: white; font-size: 13.5px; font-weight: 600; }
+  .hero__meta span { font-family: var(--mono); font-size: 12px; }
+
+  /* ---------- EXPLORADOR DE ARQUIVOS (elemento assinatura) ---------- */
+  .explorer {
+    background: #0E1E3A;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px -20px rgba(0,0,0,0.55);
+  }
+  .explorer__bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .explorer__dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.18); }
+  .explorer__path {
+    margin-left: 8px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #9FB2D6;
+  }
+  .explorer__body { padding: 14px 8px; font-family: var(--mono); font-size: 12.5px; }
+  .tree-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    color: #E4EBF9;
+    cursor: pointer;
+    position: relative;
+  }
+  .tree-row:hover { background: rgba(255,255,255,0.06); }
+  .tree-row:hover .tree-copy { opacity: 1; }
+  .tree-row .tree-icon { font-size: 13px; flex-shrink: 0; }
+  .tree-row .tree-label b { color: #FFD98A; font-weight: 600; }
+  .tree-row .tree-tag {
+    margin-left: auto;
+    font-size: 10.5px;
+    color: #7C90B8;
+    padding-left: 10px;
+  }
+  .tree-copy {
+    opacity: 0;
+    font-family: var(--corpo);
+    font-size: 10px;
+    color: #7C90B8;
+    transition: opacity 0.15s;
+  }
+  .tree-l1 { padding-left: 8px; }
+  .tree-l2 { padding-left: 26px; }
+  .tree-l3 { padding-left: 44px; }
+  .tree-l4 { padding-left: 62px; }
+
+  /* ---------- CONTEÚDO ---------- */
+  .conteudo { max-width: 1080px; margin: 0 auto; padding: 56px 24px 96px; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 84px; }
+  section:last-of-type { margin-bottom: 32px; }
+
+  .section__eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--marca);
+    letter-spacing: 0.04em;
+    margin: 0 0 6px;
+  }
+  h2 {
+    font-family: var(--display);
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 18px;
+    color: var(--tinta);
+  }
+  h3 {
+    font-family: var(--display);
+    font-size: 17px;
+    font-weight: 600;
+    margin: 32px 0 12px;
+    color: var(--tinta);
+  }
+  p { color: var(--tinta-suave); font-size: 15px; margin: 0 0 14px; max-width: 74ch; }
+
+  .card {
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    padding: 24px 28px;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 12.5px;
+    color: var(--marca);
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--linha);
+  }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--linha); color: var(--tinta); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td code, .mono { font-family: var(--mono); font-size: 12.5px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--corpo);
+    font-weight: 600;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+  .pill--ok { background: var(--ok-bg); color: var(--ok); }
+  .pill--erro { background: var(--erro-bg); color: var(--erro); }
+
+  .callout {
+    border-radius: 10px;
+    padding: 16px 20px;
+    border: 1px solid;
+    font-size: 14px;
+    margin-top: 18px;
+  }
+  .callout--aviso { background: var(--aviso-bg); border-color: #F0DCB8; color: #7A4700; }
+  .callout--ok { background: var(--ok-bg); border-color: #C6E7D3; color: #145C3B; }
+  .callout strong { display: block; margin-bottom: 4px; font-family: var(--display); font-size: 13.5px; }
+
+  .steps { counter-reset: passo; list-style: none; margin: 0; padding: 0; }
+  .steps li {
+    counter-increment: passo;
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--linha);
+    font-size: 14.5px;
+    color: var(--tinta);
+  }
+  .steps li:last-child { border-bottom: none; }
+  .steps li::before {
+    content: counter(passo);
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--marca);
+    background: #EBF1FA;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .roles { display: grid; gap: 12px; }
+  .role {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--linha);
+    font-size: 14px;
+  }
+  .role:last-child { border-bottom: none; }
+  .role b { font-family: var(--display); font-size: 13.5px; }
+
+  /* ---------- CHECKLIST INTERATIVA ---------- */
+  .checklist-progresso {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .barra { flex: 1; height: 8px; border-radius: 100px; background: var(--fundo); overflow: hidden; }
+  .barra__preenchida { height: 100%; background: var(--ok); border-radius: 100px; transition: width 0.25s ease; width: 0%; }
+  .checklist-progresso__texto { font-family: var(--mono); font-size: 12.5px; color: var(--tinta-suave); white-space: nowrap; }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--linha);
+    cursor: pointer;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--ok); cursor: pointer; flex-shrink: 0; }
+  .check-item span { font-size: 14.5px; color: var(--tinta); }
+  .check-item.marcado span { color: var(--tinta-suave); text-decoration: line-through; }
+
+  .reset-btn {
+    font-family: var(--corpo);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--tinta-suave);
+    background: none;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    margin-top: 16px;
+  }
+  .reset-btn:hover { background: var(--fundo); }
+
+  /* ---------- RODAPÉ ---------- */
+  footer {
+    border-top: 1px solid var(--linha);
+    background: var(--superficie);
+    padding: 28px 24px 40px;
+  }
+  .footer__inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 12.5px;
+    color: var(--tinta-suave);
+  }
+  .footer__inner .mono { color: var(--tinta-suave); }
+
+  @media (max-width: 860px) {
+    .hero__inner { grid-template-columns: 1fr; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .role { grid-template-columns: 1fr; gap: 4px; }
+    .topbar__nav { display: none; }
+  }
+
+  @media print {
+    .topbar, .reset-btn { display: none; }
+    .hero { background: white !important; color: var(--tinta) !important; }
+    .hero p, .hero__meta { color: var(--tinta-suave) !important; }
+    section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <span class="topbar__marca">POP-SD-001 · v1.0.1</span>
+  <div class="topbar__nav" id="nav-secoes">
+    <a href="#estrutura">Estrutura</a>
+    <a href="#regras">Regras</a>
+    <a href="#passo-a-passo">Passo a passo</a>
+    <a href="#erros">Erros comuns</a>
+    <a href="#checklist">Checklist</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero__inner">
+    <div>
+      <div class="hero__eyebrow">
+        <span class="hero__badge">POP-SD-001</span>
+        <span>Procedimento Operacional Padrão</span>
+      </div>
+      <h1>Organização de pastas e nomenclatura de arquivos no SharePoint</h1>
+      <p>Guia de consulta rápida para a equipe: siga esta estrutura ao salvar evidências no SharePoint e o Gerador de Relatórios Consolidados monta o relatório final sem nenhum ajuste manual.</p>
+      <div class="hero__meta">
+        <div><strong>Versão</strong><span>1.0.1</span></div>
+        <div><strong>Emissão</strong><span>02/07/2026</span></div>
+        <div><strong>Elaborado por</strong><span>Rafael Medaglia</span></div>
+        <div><strong>Sistema relacionado</strong><span>App Windows v1.0.1</span></div>
+      </div>
+    </div>
+
+    <div class="explorer">
+      <div class="explorer__bar">
+        <span class="explorer__dot"></span><span class="explorer__dot"></span><span class="explorer__dot"></span>
+        <span class="explorer__path">Teams › Proj Tec Andamento</span>
+      </div>
+      <div class="explorer__body" id="arvore-pastas">
+        <div class="tree-row tree-l1"><span class="tree-icon">📂</span><span class="tree-label">Proj Tec Andamento</span></div>
+        <div class="tree-row tree-l2"><span class="tree-icon">📂</span><span class="tree-label">"Cliente"</span><span class="tree-tag">camada fixa</span></div>
+        <div class="tree-row tree-l2"><span class="tree-icon">📂</span><span class="tree-label">Relatórios de Entrega</span><span class="tree-tag">camada fixa</span></div>
+        <div class="tree-row tree-l3" data-copy="5_maio 26"><span class="tree-icon">📂</span><span class="tree-label"><b>5_maio 26</b></span><span class="tree-tag">competência</span><span class="tree-copy">clique p/ copiar</span></div>
+        <div class="tree-row tree-l4" data-copy="1_Item 4 - Gestão de Projetos"><span class="tree-icon">📁</span><span class="tree-label">1_Item 4 - Gestão de Projetos</span><span class="tree-tag">capítulo 1</span><span class="tree-copy">clique p/ copiar</span></div>
+        <div class="tree-row" style="padding-left:80px" data-copy="1_Relatorio_Semanal_1.pdf"><span class="tree-icon">📄</span><span class="tree-label">1_Relatorio_Semanal_1.pdf</span><span class="tree-tag">1.1</span><span class="tree-copy">copiar</span></div>
+        <div class="tree-row" style="padding-left:80px" data-copy="2_Ata_de_Reuniao.pdf"><span class="tree-icon">📄</span><span class="tree-label">2_Ata_de_Reuniao.pdf</span><span class="tree-tag">1.2</span><span class="tree-copy">copiar</span></div>
+        <div class="tree-row tree-l4" data-copy="2_Item 5 - Serviços Profissionais"><span class="tree-icon">📁</span><span class="tree-label">2_Item 5 - Serviços Profissionais</span><span class="tree-tag">capítulo 2</span><span class="tree-copy">clique p/ copiar</span></div>
+        <div class="tree-row" style="padding-left:80px" data-copy="1_Evidencia_Tecnica.pdf"><span class="tree-icon">📄</span><span class="tree-label">1_Evidencia_Tecnica.pdf</span><span class="tree-tag">2.1</span><span class="tree-copy">copiar</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="conteudo">
+
+  <section id="objetivo">
+    <p class="section__eyebrow">01 — Objetivo</p>
+    <h2>Por que esse padrão existe</h2>
+    <div class="card">
+      <p style="max-width:none;">Padronizar a criação de pastas e o salvamento de PDFs no SharePoint, de forma que a estrutura fique 100% compatível com o programa de geração automática de relatórios. Seguindo este procedimento, <strong>nenhum ajuste manual</strong> de nome de pasta, ordem de exibição ou nomenclatura de arquivo é necessário no fechamento do mês.</p>
+    </div>
+  </section>
+
+  <section id="responsabilidades">
+    <p class="section__eyebrow">02–03 — Aplicação e responsabilidades</p>
+    <h2>Quem faz o quê</h2>
+    <div class="card roles">
+      <div class="role"><b>Equipe Técnica / Analistas</b><span>Cria as pastas do mês e das evidências, nomeia e faz upload dos PDFs no SharePoint seguindo este POP.</span></div>
+      <div class="role"><b>Responsável pelo Fechamento Mensal</b><span>Valida a estrutura de pastas com o checklist (seção 08) antes de rodar o programa de geração do relatório.</span></div>
+      <div class="role"><b>Gestor do Contrato</b><span>Aprova novos itens contratuais (capítulos) e eventuais mudanças na estrutura padrão.</span></div>
+    </div>
+  </section>
+
+  <section id="estrutura">
+    <p class="section__eyebrow">04 — Estrutura</p>
+    <h2>Os três níveis que você cria todo mês</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th style="width:70px;">Nível</th><th>O que é</th><th>Vira no relatório como...</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">01</td><td>Pasta da Competência (mês/ano)</td><td>Não aparece como título — é a pasta que você seleciona dentro do programa.</td></tr>
+          <tr><td class="mono">02</td><td>Pastas de Capítulo (itens contratuais)</td><td>Título 1 — capítulo do relatório.</td></tr>
+          <tr><td class="mono">03</td><td>Arquivos PDF dentro de cada capítulo</td><td>Título 2 — subtópico, com a imagem do PDF anexada.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="regras">
+    <p class="section__eyebrow">05 — Regras de ouro</p>
+    <h2>Nomenclatura</h2>
+    <div class="card">
+      <p style="max-width:none;">Estas regras garantem que o programa monte o relatório na ordem certa, com títulos limpos, sem nenhum ajuste manual depois.</p>
+
+      <h3>5.1 — Prefixo numérico</h3>
+      <p style="max-width:none;">Toda pasta e todo PDF começam com um número + underscore. Esse número define a <strong>ordem</strong> de exibição e é descartado automaticamente do título final.</p>
+      <table>
+        <thead><tr><th>Nome salvo no SharePoint</th><th>Título gerado no relatório</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">1_Item 4 - Gestão de Projetos</td><td>Item 4 - Gestão de Projetos</td></tr>
+          <tr><td class="mono">2_Item 5 - Serviços Profissionais</td><td>Item 5 - Serviços Profissionais</td></tr>
+          <tr><td class="mono">1_Relatorio_Semanal_1.pdf</td><td>Relatorio Semanal 1</td></tr>
+        </tbody>
+      </table>
+
+      <h3>5.2 — Underscore como separador</h3>
+      <p style="max-width:none;">Depois do prefixo, use <code class="mono">_</code> em vez de espaço — principalmente em nomes de arquivo. O programa converte automaticamente underscores em espaços no título final.</p>
+
+      <h3>5.3 — Pasta de competência</h3>
+      <p style="max-width:none;">Padrão <code class="mono">NÚMERO_mês ano</code>, mês por extenso abreviado + ano com 2 dígitos. Exemplo: <code class="mono">5_maio 26</code>, <code class="mono">6_junho 26</code>.</p>
+
+      <h3>5.4 — O que não fazer</h3>
+      <table>
+        <thead><tr><th><span class="pill pill--erro">✕ Errado</span></th><th><span class="pill pill--ok">✓ Certo</span></th></tr></thead>
+        <tbody>
+          <tr><td class="mono">Item 4 - Gestão de Projetos</td><td class="mono">1_Item 4 - Gestão de Projetos</td></tr>
+          <tr><td class="mono">01_Item 4 - Gestão de Projetos</td><td class="mono">1_Item 4 - Gestão de Projetos</td></tr>
+          <tr><td class="mono">1 Item 4 - Gestão de Projetos</td><td class="mono">1_Item 4 - Gestão de Projetos</td></tr>
+          <tr><td class="mono">Relatorio Semanal (1).pdf</td><td class="mono">1_Relatorio_Semanal_1.pdf</td></tr>
+          <tr><td class="mono">relatório_semanal.PDF</td><td class="mono">1_Relatorio_Semanal.pdf</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout--aviso">
+        <strong>⚠ Atenção com acentos e caracteres especiais</strong>
+        Evite acentos, parênteses, barras e símbolos em nomes de pasta e arquivo — podem causar falhas ao baixar a pasta para o computador local antes de rodar o programa.
+      </div>
+    </div>
+  </section>
+
+  <section id="passo-a-passo">
+    <p class="section__eyebrow">06 — Passo a passo</p>
+    <h2>Criando a estrutura todo mês</h2>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-top:0;">6.1 · Pasta da competência</h3>
+        <ol class="steps">
+          <li>Acesse a biblioteca do SharePoint, dentro da pasta fixa "Cliente" em "Proj Tec Andamento".</li>
+          <li>Clique em Novo &gt; Pasta.</li>
+          <li>Nomeie como <span class="mono">NÚMERO_mês ano</span> (ex.: <span class="mono">6_junho 26</span>).</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">6.2 · Pastas de capítulo</h3>
+        <ol class="steps" start="4">
+          <li>Crie uma pasta para cada item contratual com evidências naquele mês.</li>
+          <li>Nomeie com <span class="mono">NÚMERO_Nome do Item</span>, na ordem do relatório.</li>
+          <li>Sem evidências naquele mês? Não crie a pasta — o programa ignora capítulos vazios.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">6.3 · Upload dos PDFs</h3>
+        <ol class="steps" start="7">
+          <li>Entre na pasta do capítulo correspondente.</li>
+          <li>Faça upload dos arquivos PDF.</li>
+          <li>Renomeie como <span class="mono">NÚMERO_Nome_Do_Documento.pdf</span>.</li>
+          <li>Confirme que tudo está em PDF — o programa não processa .doc, .jpg etc.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">6.4 · Sincronizar</h3>
+        <ol class="steps" start="11">
+          <li>Sincronize/baixe a pasta da competência para o computador local.</li>
+          <li>No programa, selecione essa pasta como "Pasta com os documentos".</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="erros">
+    <p class="section__eyebrow">07 — Diagnóstico</p>
+    <h2>Erros comuns e como evitar</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Sintoma</th><th>Causa provável</th><th>Como evitar</th></tr></thead>
+        <tbody>
+          <tr><td>Capítulo aparece fora de ordem</td><td>Prefixo numérico errado ou repetido</td><td>Revisar numeração antes de sincronizar</td></tr>
+          <tr><td>Título com underscore ou número estranho</td><td>Arquivo fora do padrão <span class="mono">NÚMERO_Nome.pdf</span></td><td>Renomear antes do upload (seção 5.1)</td></tr>
+          <tr><td>Capítulo inteiro não aparece</td><td>Pasta sem PDF, ou PDFs em subpasta extra</td><td>Manter PDFs direto na pasta do capítulo</td></tr>
+          <tr><td>Programa não encontra a pasta</td><td>Pasta não sincronizada antes de abrir o programa</td><td>Sincronizar e conferir o caminho local</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="checklist">
+    <p class="section__eyebrow">08 — Antes de gerar</p>
+    <h2>Checklist de validação</h2>
+    <div class="card">
+      <div class="checklist-progresso">
+        <div class="barra"><div class="barra__preenchida" id="barra-preenchida"></div></div>
+        <span class="checklist-progresso__texto" id="progresso-texto">0/7 concluído</span>
+      </div>
+
+      <div id="lista-checklist">
+        <label class="check-item"><input type="checkbox" data-item="1"><span>A pasta da competência existe e está nomeada como <span class="mono">NÚMERO_mês ano</span>.</span></label>
+        <label class="check-item"><input type="checkbox" data-item="2"><span>Todas as pastas de capítulo têm prefixo numérico único, sem repetição e sem zero à esquerda.</span></label>
+        <label class="check-item"><input type="checkbox" data-item="3"><span>Todos os arquivos são PDF (nada de .doc, .jpg, .png soltos).</span></label>
+        <label class="check-item"><input type="checkbox" data-item="4"><span>Todos os arquivos têm prefixo numérico + nome com underscore, sem acentos ou símbolos.</span></label>
+        <label class="check-item"><input type="checkbox" data-item="5"><span>Não existem subpastas adicionais dentro das pastas de capítulo.</span></label>
+        <label class="check-item"><input type="checkbox" data-item="6"><span>A pasta da competência foi sincronizada/baixada para o computador local.</span></label>
+        <label class="check-item"><input type="checkbox" data-item="7"><span>Nomes de capítulos e documentos conferidos contra o mês anterior.</span></label>
+      </div>
+
+      <button class="reset-btn" id="reset-checklist">Limpar checklist</button>
+
+      <div class="callout callout--ok" style="margin-top:20px;">
+        <strong>✓ Resultado esperado</strong>
+        Com este checklist validado, o programa gera o relatório final em um único clique — sem reordenar capítulos, renomear títulos ou ajustar o Word manualmente.
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer__inner">
+    <span>POP-SD-001 · v1.0.1 · Próxima revisão: 02/07/2027 ou a cada mudança de escopo contratual</span>
+    <span class="mono">Sistema relacionado: Gerador de Relatórios Consolidados (App Windows v1.0.1)</span>
+  </div>
+</footer>
+
+<script>
+  // Realce do item de navegação ativo conforme a rolagem
+  const secoes = document.querySelectorAll("main section[id]");
+  const linksNav = document.querySelectorAll(".topbar__nav a");
+  const observador = new IntersectionObserver((entradas) => {
+    entradas.forEach((entrada) => {
+      if (entrada.isIntersecting) {
+        linksNav.forEach((link) => link.classList.remove("ativo"));
+        const linkAtivo = document.querySelector(`.topbar__nav a[href="#${entrada.target.id}"]`);
+        if (linkAtivo) linkAtivo.classList.add("ativo");
+      }
+    });
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  secoes.forEach((secao) => observador.observe(secao));
+
+  // Copiar nome de pasta/arquivo ao clicar na árvore
+  document.querySelectorAll(".tree-row[data-copy]").forEach((linha) => {
+    linha.addEventListener("click", () => {
+      const texto = linha.getAttribute("data-copy");
+      navigator.clipboard?.writeText(texto).then(() => {
+        const rotulo = linha.querySelector(".tree-copy");
+        if (!rotulo) return;
+        const original = rotulo.textContent;
+        rotulo.textContent = "copiado ✓";
+        setTimeout(() => { rotulo.textContent = original; }, 1200);
+      });
+    });
+  });
+
+  // Checklist interativa com persistência local
+  const CHAVE_ARMAZENAMENTO = "pop-sd-001-checklist";
+  const caixas = document.querySelectorAll("#lista-checklist input[type=checkbox]");
+  const barra = document.getElementById("barra-preenchida");
+  const texto = document.getElementById("progresso-texto");
+
+  function carregarEstado() {
+    try {
+      return JSON.parse(localStorage.getItem(CHAVE_ARMAZENAMENTO)) || {};
+    } catch { return {}; }
+  }
+
+  function salvarEstado(estado) {
+    try { localStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(estado)); } catch {}
+  }
+
+  function atualizarProgresso() {
+    const marcados = document.querySelectorAll("#lista-checklist input:checked").length;
+    const total = caixas.length;
+    barra.style.width = `${(marcados / total) * 100}%`;
+    texto.textContent = `${marcados}/${total} concluído`;
+  }
+
+  const estadoSalvo = carregarEstado();
+  caixas.forEach((caixa) => {
+    const item = caixa.getAttribute("data-item");
+    if (estadoSalvo[item]) {
+      caixa.checked = true;
+      caixa.closest(".check-item").classList.add("marcado");
+    }
+    caixa.addEventListener("change", () => {
+      const estado = carregarEstado();
+      estado[item] = caixa.checked;
+      salvarEstado(estado);
+      caixa.closest(".check-item").classList.toggle("marcado", caixa.checked);
+      atualizarProgresso();
+    });
+  });
+  atualizarProgresso();
+
+  document.getElementById("reset-checklist").addEventListener("click", () => {
+    localStorage.removeItem(CHAVE_ARMAZENAMENTO);
+    caixas.forEach((caixa) => {
+      caixa.checked = false;
+      caixa.closest(".check-item").classList.remove("marcado");
+    });
+    atualizarProgresso();
+  });
+</script>
+
+</body>
+</html>
